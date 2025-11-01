@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nguyen Khánh Bằng — Portal Party</title>
+  <style>
+    :root{
+      --bg:#f6fbff;
+      --card:#ffffff;
+      --accent:#4aa3ff;
+      --accent2:#7ad29f;
+      --shadow: 0 8px 24px rgba(34,34,34,0.08);
+      --glass: rgba(255,255,255,0.7);
+      --portal-size:140px;
+      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      padding:32px;
+      background:linear-gradient(180deg,var(--bg),#e9f7ff);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .stage{
+      width:100%;
+      max-width:1100px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--glass));
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    .logo{
+      width:72px;height:72px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:700;font-size:20px;box-shadow:0 6px 18px rgba(74,163,255,0.28);
+    }
+    h1{margin:0;font-size:20px;}
+    p.lead{margin:0;color:#4b5563;font-size:14px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      align-items:start;
+      margin-top:18px;
+    }
+
+    /* left: playground */
+    .playground{
+      background:transparent;
+      padding:18px;
+      border-radius:12px;
+      min-height:380px;
+      position:relative;
+      overflow:visible;
+    }
+
+    .portal-row{
+      display:flex;
+      gap:18px;
+      flex-wrap:wrap;
+    }
+
+    .portal{
+      width:var(--portal-size);
+      height:var(--portal-size);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      position:relative;
+      box-shadow: 0 10px 30px rgba(122,210,159,0.12), inset 0 -6px 18px rgba(0,0,0,0.06);
+      transition:transform .28s ease, box-shadow .28s ease;
+      user-select:none;
+    }
+    .portal:hover{ transform:translateY(-8px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+
+    /* different styles for each portal */
+    .portal.p1{ background: radial-gradient(circle at 30% 20%, #fff, #cfe9ff); border: 4px solid rgba(74,163,255,0.15); }
+    .portal.p2{ background: radial-gradient(circle at 70% 80%, #fff, #ffdede); border: 4px solid rgba(255,120,120,0.14); }
+    .portal.p3{ background: radial-gradient(circle at 20% 80%, #fff, #e3ffef); border: 4px solid rgba(122,210,159,0.16); }
+    .portal.p4{ background: radial-gradient(circle at 80% 30%, #fff, #f7e9ff); border: 4px solid rgba(160,120,255,0.12); }
+
+    .portal .label{
+      font-size:12px;color:#263238;text-align:center;font-weight:600;
+      text-shadow:0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    /* portal glow animation */
+    .portal::after{
+      content:"";
+      position:absolute;inset:0;border-radius:50%;
+      filter:blur(22px);opacity:.22;transition:opacity .2s;
+    }
+    .p1::after{ background: radial-gradient(circle,#4aa3ff, transparent 40%); }
+    .p2::after{ background: radial-gradient(circle,#ff7b7b, transparent 40%); }
+    .p3::after{ background: radial-gradient(circle,#7ad29f, transparent 40%); }
+    .p4::after{ background: radial-gradient(circle,#a98bff, transparent 40%); }
+
+    /* Right: info card */
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+    .card h2{margin:4px 0 8px 0;font-size:18px}
+    .attrs{display:flex;flex-direction:column;gap:8px}
+    .attr{display:flex;gap:10px;align-items:center}
+    .badge{width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* scene modal */
+    .scene-backdrop{
+      position:fixed;inset:0;background:rgba(6,12,34,0.35);
+      display:none;align-items:center;justify-content:center;z-index:60;
+    }
+    .scene{
+      width:min(920px,94%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#fff,#f8feff);
+      border-radius:14px;padding:20px;box-shadow:0 40px 80px rgba(10,20,40,0.3);
+      display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start;
+    }
+    .close-btn{position:absolute;right:18px;top:18px;background:#fff;border:0;padding:8px;border-radius:8px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.08)}
+    .character{
+      background: linear-gradient(180deg,#ffffff,#f0fbff);border-radius:12px;padding:18px;min-height:320px;
+      display:flex;flex-direction:column;gap:12px;align-items:flex-start;
+    }
+
+    .character .avatar{
+      width:120px;height:120px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:48px;
+      box-shadow:0 10px 26px rgba(0,0,0,0.08);
+      background:linear-gradient(135deg,#fff,#f0f9ff);
+    }
+    .bubble{
+      background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 10px 24px rgba(10,20,40,0.06);
+      max-width:520px;font-size:15px;line-height:1.45;color:#1f2937;
+    }
+    .scene-right{
+      background:linear-gradient(180deg,#fbfffa,#ffffff);border-radius:12px;padding:12px;
+      display:flex;flex-direction:column;gap:12px;align-items:stretch;
+    }
+
+    footer.small{font-size:12px;color:#6b7280;margin-top:12px}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .scene{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" role="main" aria-labelledby="title">
+    <header>
+      <div class="logo">BẰNG</div>
+      <div>
+        <h1 id="title">Portal Party — Nguyen Khánh Bằng mời bạn</h1>
+        <p class="lead">Bốn cổng triệu hồi để gặp penguins 🐧 và kangaroos 🦘 — rất polite, thông minh, nhí nhảnh và dễ thương!</p>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Main">
+      <section class="playground" aria-label="Playground">
+        <div style="margin-bottom:10px;">
+          <strong>Chọn một cổng để triệu hồi bạn bè:</strong>
+        </div>
+
+        <div class="portal-row" role="list" aria-label="Portals">
+          <button class="portal p1" data-name="Lê Duy Đức" data-creature="Penguin" title="Cổng của Lê Duy Đức (Penguin)">
+            <div class="label">Lê Duy Đức<br>🐧</div>
+          </button>
+
+          <button class="portal p2" data-name="Trịnh Ngọc Hưng" data-creature="Kangaroo" title="Cổng của Trịnh Ngọc Hưng (Kangaroo)">
+            <div class="label">Trịnh Ngọc Hưng<br>🦘</div>
+          </button>
+
+          <button class="portal p3" data-name="Sally" data-creature="Penguin" title="Cổng của Sally (Penguin)">
+            <div class="label">Sally<br>🐧</div>
+          </button>
+
+          <button class="portal p4" data-name="Jordan" data-creature="Kangaroo" title="Cổng của Jordan (Kangaroo)">
+            <div class="label">Jordan<br>🦘</div>
+          </button>
+        </div>
+
+        <div style="margin-top:22px;color:#374151">
+          <em>Tip:</em> Click (hoặc chạm) vào một cổng để mở buổi trò chuyện vui nhộn với từng NPC — họ sẽ nói những câu polite, thông minh và nhí nhảnh.
+        </div>
+      </section>
+
+      <aside class="card" aria-label="Info card">
+        <h2>Thông tin sự kiện</h2>
+        <div class="attrs">
+          <div class="attr"><div class="badge" style="background:linear-gradient(90deg,#4aa3ff,#7ad29f);color:white">★</div><div><strong>Host:</strong> Nguyen Khánh Bằng</div></div>
+          <div class="attr"><div class="badge" style="background:#fff;border:1px solid #e6eefb">🤝</div><div><strong>Phong cách:</strong> vô cùng polite, thông minh, nhí nhảnh & dễ thương</div></div>
+          <div class="attr"><div class="badge" style="background:#fff;border:1px solid #fbeef0">🎪</div><div><strong>Sự kiện:</strong> Portal Party — gặp penguins & kangaroos</div></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong>Danh sách bạn được triệu hồi</strong>
+          <ul style="padding-left:18px;margin:8px 0 0 0;">
+            <li>Lê Duy Đức — Penguin ambassador</li>
+            <li>Trịnh Ngọc Hưng — Kangaroo explorer</li>
+            <li>Sally — Penguin poet</li>
+            <li>Jordan — Kangaroo musician</li>
+          </ul>
+        </div>
+
+        <div class="small" style="margin-top:12px">
+          <button id="randomBtn" style="padding:8px 12px;border-radius:8px;border:0;background:linear-gradient(90deg,#4aa3ff,#7ad29f);color:white;cursor:pointer">
+            Triệu hồi ngẫu nhiên
+          </button>
+        </div>
+
+        <footer class="small">Built with ❤️ — copy & modify freely.</footer>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Scene modal (hidden) -->
+  <div class="scene-backdrop" id="backdrop" role="dialog" aria-hidden="true">
+    <div class="scene" role="document" aria-label="Scene">
+      <button class="close-btn" id="closeScene" aria-label="Đóng">✕</button>
+
+      <div class="character" id="characterArea">
+        <div class="avatar" id="avatar">🐧</div>
+        <div style="font-weight:700;font-size:18px" id="charName">Tên</div>
+        <div class="bubble" id="charSpeech">Xin chào! Mình rất vui được gặp bạn. Mỗi cổng đều lịch sự, thông minh và siêu nhí nhảnh — hãy bắt đầu trò chơi!</div>
+
+        <div style="margin-top:auto;font-size:13px;color:#475569">Bạn có thể nhấn "Gợi ý" để xem câu thoại vui khác.</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="hintBtn" style="padding:8px;border-radius:8px;border:0;background:#eef6ff;cursor:pointer">Gợi ý</button>
+          <button id="closeAlt" style="padding:8px;border-radius:8px;border:0;background:#fff;cursor:pointer">Đóng</button>
+        </div>
+      </div>
+
+      <aside class="scene-right" aria-label="Info">
+        <div style="font-size:15px;font-weight:700" id="sceneTitle">Portal Scene</div>
+        <div id="sceneDesc" style="color:#334155">Mô tả ngắn của nhân vật và buổi gặp gỡ.</div>
+
+        <div style="margin-top:6px;padding:12px;background:#fff;border-radius:10px;box-shadow:0 8px 18px rgba(10,20,40,0.04)">
+          <strong>Traits</strong>
+          <ul style="margin:8px 0 0 16px;color:#475569" id="traitsList">
+            <li>Polite</li>
+            <li>Smart</li>
+            <li>Playful & cute</li>
+          </ul>
+        </div>
+
+        <div style="margin-top:8px">
+          <strong>Activities</strong>
+          <ol style="margin:8px 0 0 18px;color:#475569">
+            <li>Trò chơi đố vui ngắn</li>
+            <li>Ảnh chụp kỷ niệm với penguin/kangaroo</li>
+            <li>Gửi một lời chúc dễ thương</li>
+          </ol>
+        </div>
+
+        <div style="margin-top:auto;font-size:12px;color:#6b7280">Tip: tắt backdrop để quay lại sân khấu.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Data for light personality lines (polite, smart, playful, cute)
+    const dialogues = {
+      "Penguin": [
+        "Xin chào! Mình là một penguin rất lịch sự — mình mang cho bạn một cốc trà ảo và một câu hỏi thú vị!",
+        "Cần một mẹo? Hãy nhớ: tò mò + kiên nhẫn = khám phá thú vị!",
+        "Nhí nhảnh đây rồi! Muốn chơi đoán âm thanh penguin không? (Psst... nó giống 'hụp hụp')"
+      ],
+      "Kangaroo": [
+        "G'day! Mình là kangaroo và mình chào bạn bằng một cú nhảy chào thân thiện — rất lịch sự và thông minh.",
+        "Muốn khám phá bãi cỏ ảo không? Mình sẽ dẫn bạn đi và kể một câu chuyện ngắn thông minh nhé.",
+        "Nhí nhảnh và dễ thương — mình có thể giữ túi đồ của bạn (ảo) trong khi bạn chụp hình kỷ niệm!"
+      ]
+    };
+
+    const portals = document.querySelectorAll('.portal');
+    const backdrop = document.getElementById('backdrop');
+    const avatar = document.getElementById('avatar');
+    const charName = document.getElementById('charName');
+    const charSpeech = document.getElementById('charSpeech');
+    const sceneTitle = document.getElementById('sceneTitle');
+    const sceneDesc = document.getElementById('sceneDesc');
+    const traitsList = document.getElementById('traitsList');
+    const hintBtn = document.getElementById('hintBtn');
+    const closeScene = document.getElementById('closeScene');
+    const closeAlt = document.getElementById('closeAlt');
+    const randomBtn = document.getElementById('randomBtn');
+
+    function openScene(name, creature){
+      // set avatar emoji
+      avatar.textContent = creature === "Penguin" ? "🐧" : "🦘";
+      charName.textContent = name + " — " + (creature === "Penguin" ? "Penguin" : "Kangaroo");
+      // pick a random polite-playful line
+      const lines = dialogues[creature] || ["Xin chào!"];
+      charSpeech.textContent = lines[Math.floor(Math.random()*lines.length)];
+      sceneTitle.textContent = `${name} vừa được triệu hồi`;
+      sceneDesc.textContent = `Bạn đang gặp ${name} — một ${creature.toLowerCase()} vô cùng polite, thông minh và rất nhí nhảnh. Hãy nói xin chào!`;
+      // traits (we keep them positive, playful)
+      traitsList.innerHTML = "<li>Polite</li><li>Smart</li><li>Playful & cute</li>";
+      backdrop.style.display = "flex";
+      backdrop.setAttribute('aria-hidden','false');
+    }
+
+    function close(){
+      backdrop.style.display = "none";
+      backdrop.setAttribute('aria-hidden','true');
+    }
+
+    portals.forEach(p=>{
+      p.addEventListener('click', ()=>{
+        const name = p.dataset.name || "Bạn";
+        const creature = p.dataset.creature || "Penguin";
+        openScene(name, creature);
+      });
+    });
+
+    hintBtn.addEventListener('click', ()=>{
+      // add a playful hint line
+      const current = charName.textContent.split(' — ')[0] || "Bạn";
+      const creature = avatar.textContent === "🐧" ? "Penguin" : "Kangaroo";
+      const lines = dialogues[creature];
+      charSpeech.textContent = lines[Math.floor(Math.random()*lines.length)];
+    });
+
+    closeScene.addEventListener('click', close);
+    closeAlt.addEventListener('click', close);
+    backdrop.addEventListener('click', function(e){
+      if(e.target === backdrop) close();
+    });
+
+    // Random portal
+    randomBtn.addEventListener('click', ()=>{
+      const idx = Math.floor(Math.random()*portals.length);
+      portals[idx].click();
+    });
+
+    // keyboard accessibility: Esc to close
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === "Escape") close();
+    });
+
+    // small pleasant animation on load: bounce portals in
+    window.addEventListener('load', ()=>{
+      portals.forEach((p, i)=>{
+        p.style.transform = "translateY(16px) scale(.96)";
+        p.style.opacity = "0";
+        setTimeout(()=>{
+          p.style.transition = "transform .6s cubic-bezier(.2,.9,.3,1), opacity .6s";
+          p.style.transform = "translateY(0) scale(1)";
+          p.style.opacity = "1";
+        }, 120 * i);
+      });
+    });
+  </script>
+</body>
+</html>
